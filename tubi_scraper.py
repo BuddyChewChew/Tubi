@@ -41,7 +41,7 @@ from playwright.sync_api import sync_playwright
 
 # EPG URL advertised inside the M3U. Point this at YOUR repo's raw path.
 STATUS_EVERY_H = 6        # how often the workflow runs (status page uses it to judge "late")
-EPG_TVG_URL = "https://raw.githubusercontent.com/s-digweed/Tubi/main/tubi_epg.xml"
+EPG_TVG_URL = "https://raw.githubusercontent.com/BuddyChewChew/Tubi/main/tubi_epg.xml"
 
 BASE = "https://tensor-cdn.production-public.tubi.io"
 
