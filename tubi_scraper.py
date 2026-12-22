@@ -353,6 +353,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-```[cite: 2]
-
-**Verification:** After pasting the updated script and passing `EXIT_COUNTRY` from your workflow's country step (or letting the fallback run), re-run `scrape-tubi` and confirm `Exit IP country: US` appears without any `ipinfo.io` `429` JSON[cite: 1, 2].
