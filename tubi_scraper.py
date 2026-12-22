@@ -16,7 +16,7 @@ Connectivity:
   it confirms a US exit IP first (guardrail against a wrong-country tunnel).
 
 Flow:
-  1. Confirm the exit IP is US (ipinfo.io/country).
+  1. Confirm the exit IP is US (EXIT_COUNTRY env var, or fallback lookups).
   2. Launch Chromium (direct, no proxy), load tubitv.com/live so Tubi's JS
      mints the guest `at` token.
   3. From inside the page, call the tensor-cdn homescreen + per-container
@@ -29,6 +29,7 @@ Outputs (same names as before, so the workflow's commit step is unchanged):
   tubi_epg.xml
 """
 
+import os
 import sys
 import requests
 from datetime import datetime, timezone
@@ -72,12 +73,29 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
 # ---------------------------------------------------------------------------
 
 def exit_country():
-    try:
-        r = requests.get("https://ipinfo.io/country", timeout=10)
-        if r.status_code == 200:
-            return r.text.strip()
-    except Exception as e:
-        print(f"  country check error: {e}")
+    env_country = os.environ.get("EXIT_COUNTRY", "").strip().upper()
+    if len(env_country) == 2 and env_country.isalpha():
+        return env_country
+
+    checks = [
+        ("https://ifconfig.co/country-iso", "text"),
+        ("https://api.country.is", "country_is"),
+        ("https://ipapi.co/country", "text"),
+        ("https://ipinfo.io/country", "text"),
+    ]
+    for url, mode in checks:
+        try:
+            r = requests.get(url, timeout=10, headers={"User-Agent": UA})
+            if r.status_code != 200:
+                continue
+            if mode == "country_is":
+                code = str((r.json() or {}).get("country") or "").strip().upper()
+            else:
+                code = r.text.strip().upper()
+            if len(code) == 2 and code.isalpha():
+                return code
+        except Exception as e:
+            print(f"  country check error ({url}): {e}")
     return "?"
 
 # ---------------------------------------------------------------------------
@@ -335,3 +353,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+```[cite: 2]
+
+**Verification:** After pasting the updated script and passing `EXIT_COUNTRY` from your workflow's country step (or letting the fallback run), re-run `scrape-tubi` and confirm `Exit IP country: US` appears without any `ipinfo.io` `429` JSON[cite: 1, 2].
